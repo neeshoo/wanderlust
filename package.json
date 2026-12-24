@@ -7,7 +7,7 @@
     "start": "node app.js",
     "dev": "node --watch app.js",
     "seed": "node init/index.js",
-    "test": "node -e \"console.log('Syntax checks complete')\""
+    "test": "node --test tests/app.test.js"
   },
   "keywords": [
     "airbnb",

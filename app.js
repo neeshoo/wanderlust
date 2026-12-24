@@ -89,6 +89,17 @@ app.get("/", (req, res) => {
   res.redirect("/listings");
 });
 
+// Health check endpoint for monitoring & deployment readiness
+app.get("/health", (req, res) => {
+  const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
+  res.status(200).json({
+    status: "ok",
+    uptimeSeconds: Math.round(process.uptime()),
+    db: dbStates[mongoose.connection.readyState] || "unknown",
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Legal / info pages
 app.get("/privacy", (req, res) => {
   res.render("info/privacy.ejs");
