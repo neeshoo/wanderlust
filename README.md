@@ -2,6 +2,14 @@
 
 An Airbnb-inspired full-stack web application built with **Node.js, Express, MongoDB, Mongoose, EJS, Passport, Cloudinary, and Leaflet**.
 
+## Screenshots
+
+### Explore Stays
+![Explore Stays](docs/screenshots/explore.jpg)
+
+### Login Page
+![Login Page](docs/screenshots/login.jpg)
+
 ## Features
 
 - **Explore & Search:** Browse stays with live keyword search, 12 category filters, price range & minimum guest filters modal, sorting (`Newest`, `Price: Low to High`, `Price: High to Low`, `Top Rated`), and a **total after 18% GST** toggle.
