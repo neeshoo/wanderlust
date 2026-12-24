@@ -1,0 +1,18 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row justify-content-center my-4">
+  <div class="col-12 col-lg-8">
+    <div class="wl-form-card">
+      <h2 class="fw-bold mb-3">Terms of Service</h2>
+      <p class="text-muted small">Last updated: <%= new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" }) %></p>
+      <p>By using WanderLust, you agree to list accurate property information, leave respectful reviews, and honor confirmed reservations.</p>
+      <h5 class="fw-semibold mt-4">1. Hosting Responsibilities</h5>
+      <p class="text-secondary">Hosts must ensure titles, descriptions, pricing, photos, and availability details accurately reflect the property.</p>
+      <h5 class="fw-semibold mt-4">2. Reservations &amp; Cancellations</h5>
+      <p class="text-secondary">Guests and hosts may cancel confirmed bookings directly from the My Trips &amp; Hosting page before check-in.</p>
+      <h5 class="fw-semibold mt-4">3. Reviews &amp; Conduct</h5>
+      <p class="text-secondary">Only authenticated users may post reviews, and only the author of a review may remove it.</p>
+      <a href="/listings" class="btn btn-dark btn-sm rounded-pill px-4 mt-3">Back to Explore</a>
+    </div>
+  </div>
+</div>

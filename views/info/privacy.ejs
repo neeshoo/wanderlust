@@ -1,0 +1,18 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row justify-content-center my-4">
+  <div class="col-12 col-lg-8">
+    <div class="wl-form-card">
+      <h2 class="fw-bold mb-3">Privacy Policy</h2>
+      <p class="text-muted small">Last updated: <%= new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" }) %></p>
+      <p>WanderLust respects your privacy. This policy explains what information we collect when you use the platform and how we keep it safe.</p>
+      <h5 class="fw-semibold mt-4">1. Information We Collect</h5>
+      <p class="text-secondary">Account details (username and email address), listing details you publish, reviews you post, wishlists, and reservation dates.</p>
+      <h5 class="fw-semibold mt-4">2. How We Use Information</h5>
+      <p class="text-secondary">We use this information solely to operate your account, display listings, process reservations, and help guests and hosts communicate accurately.</p>
+      <h5 class="fw-semibold mt-4">3. Data Protection</h5>
+      <p class="text-secondary">Passwords are hashed and salted securely using Passport Local Mongoose. Session cookies use HTTP-only flags.</p>
+      <a href="/listings" class="btn btn-dark btn-sm rounded-pill px-4 mt-3">Back to Explore</a>
+    </div>
+  </div>
+</div>

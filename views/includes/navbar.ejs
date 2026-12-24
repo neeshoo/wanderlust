@@ -1,0 +1,73 @@
+<nav class="navbar navbar-expand-lg navbar-light wl-navbar sticky-top">
+  <div class="container-xl">
+    <a class="navbar-brand d-flex align-items-center gap-2 wl-brand" href="/listings">
+      <i class="fa-regular fa-compass"></i>
+      <span>wanderlust</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#wlNav"
+      aria-controls="wlNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="wlNav">
+      <div class="navbar-nav me-lg-3 mt-2 mt-lg-0">
+        <a class="nav-link fw-medium" href="/listings">Explore</a>
+      </div>
+
+      <!-- Search Bar -->
+      <form class="wl-search-form mx-lg-auto my-2 my-lg-0" role="search" action="/listings" method="GET">
+        <input
+          class="wl-search-input"
+          type="search"
+          name="q"
+          value="<%= typeof searchQuery === 'string' ? searchQuery : '' %>"
+          placeholder="Search destinations, stays, or countries..."
+          aria-label="Search destinations"
+        />
+        <% if (typeof activeCategory === 'string' && activeCategory && activeCategory !== 'all') { %>
+          <input type="hidden" name="category" value="<%= activeCategory %>" />
+        <% } %>
+        <button class="btn wl-search-btn" type="submit" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span class="d-none d-sm-inline">Search</span>
+        </button>
+      </form>
+
+      <!-- Right Navigation -->
+      <div class="navbar-nav ms-lg-3 align-items-lg-center gap-lg-1 mt-2 mt-lg-0">
+        <a class="nav-link wl-host-link" href="/listings/new">Airbnb your home</a>
+
+        <% if (!currUser) { %>
+          <a class="nav-link fw-semibold" href="/login">Log in</a>
+          <a class="btn wl-signup-btn ms-lg-1" href="/signup">Sign up</a>
+        <% } else { %>
+          <div class="nav-item dropdown">
+            <button
+              class="btn wl-user-menu dropdown-toggle d-flex align-items-center gap-2"
+              type="button"
+              id="userMenuBtn"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="fa-solid fa-bars small"></i>
+              <span class="wl-avatar"><%= currUser.username.charAt(0).toUpperCase() %></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 wl-dropdown" aria-labelledby="userMenuBtn">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-semibold text-truncate"><%= currUser.username %></div>
+                <div class="small text-muted text-truncate"><%= currUser.email %></div>
+              </li>
+              <li><a class="dropdown-item py-2" href="/bookings"><i class="fa-solid fa-suitcase-rolling me-2 text-muted"></i>My Trips &amp; Hosting</a></li>
+              <li><a class="dropdown-item py-2" href="/wishlist"><i class="fa-regular fa-heart me-2 text-muted"></i>Wishlists</a></li>
+              <li><a class="dropdown-item py-2" href="/my-listings"><i class="fa-solid fa-house-user me-2 text-muted"></i>My Listings</a></li>
+              <li><a class="dropdown-item py-2" href="/listings/new"><i class="fa-solid fa-plus me-2 text-muted"></i>Create Listing</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><a class="dropdown-item py-2 text-danger fw-medium" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</a></li>
+            </ul>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>

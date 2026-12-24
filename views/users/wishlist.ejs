@@ -1,0 +1,56 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="d-flex align-items-center justify-content-between mt-2 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Your Wishlists</h2>
+    <p class="text-muted small mb-0"><%= savedListings.length %> saved stay<%= savedListings.length === 1 ? "" : "s" %></p>
+  </div>
+  <a href="/listings" class="btn btn-outline-dark btn-sm rounded-pill px-3">Explore more</a>
+</div>
+
+<% if (savedListings.length === 0) { %>
+  <div class="wl-empty-state my-4">
+    <i class="fa-regular fa-heart fa-3x text-muted mb-3"></i>
+    <h4 class="fw-semibold mb-2">No saved stays yet</h4>
+    <p class="text-muted mb-4">Tap the heart icon on any listing to save it here for your next trip.</p>
+    <a href="/listings" class="btn wl-btn-primary">Discover Stays</a>
+  </div>
+<% } else { %>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+    <% for (const listing of savedListings) {
+      const idStr = listing._id.toString();
+      const stats = (listingStats && listingStats[idStr]) || { avgRating: null };
+      const imageUrl = listing.image && listing.image.url
+        ? listing.image.url
+        : "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80";
+    %>
+      <div class="col">
+        <div class="wl-card-wrapper wl-listing-card h-100">
+          <div class="wl-img-wrap mb-2">
+            <a href="/listings/<%= listing._id %>" class="d-block h-100">
+              <img src="<%= imageUrl %>" class="wl-card-img" alt="<%= listing.title %>" loading="lazy" />
+            </a>
+            <form action="/listings/<%= listing._id %>/wishlist" method="POST">
+              <button type="submit" class="wl-wishlist-btn saved" title="Remove from wishlist" aria-label="Remove from wishlist">
+                <i class="fa-solid fa-heart"></i>
+              </button>
+            </form>
+          </div>
+          <a href="/listings/<%= listing._id %>" class="wl-card-link">
+            <div class="d-flex justify-content-between gap-2">
+              <div class="wl-card-title text-truncate"><%= listing.title %></div>
+              <% if (stats.avgRating !== null) { %>
+                <span class="small fw-medium"><i class="fa-solid fa-star me-1"></i><%= stats.avgRating.toFixed(1) %></span>
+              <% } %>
+            </div>
+            <div class="wl-card-location text-truncate"><%= listing.location %>, <%= listing.country %></div>
+            <div class="wl-card-price">
+              <strong>&#8377;<%= (listing.price || 0).toLocaleString("en-IN") %></strong>
+              <span class="text-muted">night</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    <% } %>
+  </div>
+<% } %>

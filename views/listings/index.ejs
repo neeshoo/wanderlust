@@ -1,0 +1,441 @@
+<% layout("/layouts/boilerplate") %>
+
+<%
+  const safeMinGuests = typeof minGuests !== "undefined" ? minGuests : "";
+  function buildQuery(overrides = {}) {
+    const params = new URLSearchParams();
+    const nextCat = overrides.category !== undefined ? overrides.category : activeCategory;
+    const nextQ = overrides.q !== undefined ? overrides.q : searchQuery;
+    const nextSort = overrides.sort !== undefined ? overrides.sort : activeSort;
+    const nextMin = overrides.minPrice !== undefined ? overrides.minPrice : minPrice;
+    const nextMax = overrides.maxPrice !== undefined ? overrides.maxPrice : maxPrice;
+    const nextGuests = overrides.minGuests !== undefined ? overrides.minGuests : safeMinGuests;
+
+    if (nextCat && nextCat !== "all") params.set("category", nextCat);
+    if (nextQ) params.set("q", nextQ);
+    if (nextSort && nextSort !== "newest") params.set("sort", nextSort);
+    if (nextMin !== "" && nextMin !== null && nextMin !== undefined) params.set("minPrice", nextMin);
+    if (nextMax !== "" && nextMax !== null && nextMax !== undefined) params.set("maxPrice", nextMax);
+    if (nextGuests !== "" && nextGuests !== null && nextGuests !== undefined) params.set("minGuests", nextGuests);
+
+    const qs = params.toString();
+    return qs ? `/listings?${qs}` : "/listings";
+  }
+
+  const activeFilterCount =
+    (minPrice !== "" ? 1 : 0) +
+    (maxPrice !== "" ? 1 : 0) +
+    (safeMinGuests !== "" ? 1 : 0);
+
+  const mapListingsData = allListings
+    .filter((l) => l.geometry && Array.isArray(l.geometry.coordinates) && l.geometry.coordinates.length === 2)
+    .map((l) => ({
+      id: l._id.toString(),
+      title: l.title,
+      price: l.price || 0,
+      location: [l.location, l.country].filter(Boolean).join(", "),
+      image: l.image && l.image.url ? l.image.url : "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80",
+      lng: l.geometry.coordinates[0],
+      lat: l.geometry.coordinates[1],
+    }));
+%>
+
+<!-- Category Filter Bar & Controls -->
+<div class="wl-filter-bar">
+  <div class="wl-categories-wrap">
+    <button type="button" id="catScrollLeft" class="wl-cat-scroll-btn left d-none" aria-label="Scroll categories left">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <div class="wl-categories" id="wlCategories" aria-label="Property categories">
+      <a href="<%= buildQuery({ category: 'all' }) %>"
+        class="wl-filter-item <%= activeCategory === 'all' ? 'active' : '' %>">
+        <i class="fa-solid fa-fire"></i>
+        <span>All Stays</span>
+      </a>
+      <% for (const cat of CATEGORIES) { %>
+        <a href="<%= buildQuery({ category: cat.key }) %>"
+          class="wl-filter-item <%= activeCategory === cat.key ? 'active' : '' %>">
+          <i class="<%= cat.icon %>"></i>
+          <span><%= cat.label %></span>
+        </a>
+      <% } %>
+    </div>
+    <button type="button" id="catScrollRight" class="wl-cat-scroll-btn right d-none" aria-label="Scroll categories right">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <div class="wl-filter-controls">
+    <!-- Filters Modal Trigger -->
+    <button type="button" class="btn wl-filter-btn" data-bs-toggle="modal" data-bs-target="#filtersModal">
+      <i class="fa-solid fa-sliders"></i>
+      <span class="d-none d-sm-inline">Filters</span>
+      <% if (activeFilterCount > 0) { %>
+        <span class="badge rounded-pill text-bg-dark"><%= activeFilterCount %></span>
+      <% } %>
+    </button>
+
+    <!-- Sort Form -->
+    <form action="/listings" method="GET" class="d-flex align-items-center">
+      <% if (activeCategory && activeCategory !== "all") { %>
+        <input type="hidden" name="category" value="<%= activeCategory %>" />
+      <% } %>
+      <% if (searchQuery) { %>
+        <input type="hidden" name="q" value="<%= searchQuery %>" />
+      <% } %>
+      <% if (minPrice !== "") { %>
+        <input type="hidden" name="minPrice" value="<%= minPrice %>" />
+      <% } %>
+      <% if (maxPrice !== "") { %>
+        <input type="hidden" name="maxPrice" value="<%= maxPrice %>" />
+      <% } %>
+      <% if (safeMinGuests !== "") { %>
+        <input type="hidden" name="minGuests" value="<%= safeMinGuests %>" />
+      <% } %>
+      <select name="sort" class="form-select form-select-sm rounded-pill" style="min-width: 145px;"
+        aria-label="Sort listings" onchange="this.form.submit()">
+        <option value="newest" <%= activeSort === 'newest' ? 'selected' : '' %>>Newest</option>
+        <option value="price_asc" <%= activeSort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+        <option value="price_desc" <%= activeSort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+        <option value="rating" <%= activeSort === 'rating' ? 'selected' : '' %>>Top Rated</option>
+      </select>
+    </form>
+
+    <!-- Tax Toggle -->
+    <label class="wl-tax-toggle mb-0" for="taxSwitch">
+      <span class="d-none d-md-inline">Total after taxes</span>
+      <span class="d-inline d-md-none">GST</span>
+      <div class="form-check form-switch m-0 p-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch" />
+      </div>
+    </label>
+  </div>
+</div>
+
+<!-- Active Filters Summary -->
+<% if (searchQuery || (activeCategory && activeCategory !== "all") || minPrice !== "" || maxPrice !== "" || safeMinGuests !== "") { %>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <span class="small text-muted">
+      Showing <strong><%= allListings.length %></strong>
+      stay<%= allListings.length === 1 ? "" : "s" %>
+    </span>
+    <% if (searchQuery) { %>
+      <a href="<%= buildQuery({ q: '' }) %>" class="badge rounded-pill text-bg-light border text-decoration-none text-dark py-2 px-3">
+        Search: "<%= searchQuery %>" <i class="fa-solid fa-xmark ms-1"></i>
+      </a>
+    <% } %>
+    <% if (activeCategory && activeCategory !== "all") { %>
+      <a href="<%= buildQuery({ category: 'all' }) %>" class="badge rounded-pill text-bg-light border text-decoration-none text-dark py-2 px-3">
+        Category: <%= CATEGORY_LABEL_MAP[activeCategory] || activeCategory %> <i class="fa-solid fa-xmark ms-1"></i>
+      </a>
+    <% } %>
+    <% if (minPrice !== "" || maxPrice !== "") { %>
+      <a href="<%= buildQuery({ minPrice: '', maxPrice: '' }) %>" class="badge rounded-pill text-bg-light border text-decoration-none text-dark py-2 px-3">
+        Price: <%= minPrice !== "" ? "₹" + Number(minPrice).toLocaleString("en-IN") : "Any" %> &ndash; <%= maxPrice !== "" ? "₹" + Number(maxPrice).toLocaleString("en-IN") : "Any" %> <i class="fa-solid fa-xmark ms-1"></i>
+      </a>
+    <% } %>
+    <% if (safeMinGuests !== "") { %>
+      <a href="<%= buildQuery({ minGuests: '' }) %>" class="badge rounded-pill text-bg-light border text-decoration-none text-dark py-2 px-3">
+        Guests: <%= safeMinGuests %>+ <i class="fa-solid fa-xmark ms-1"></i>
+      </a>
+    <% } %>
+    <a href="/listings" class="small fw-semibold text-decoration-none ms-1" style="color: var(--wl-brand);">
+      Clear all
+    </a>
+  </div>
+<% } %>
+
+<!-- Listings Map View (hidden until toggled) -->
+<div id="explore-map-wrap" class="d-none mb-4">
+  <div id="explore-map"></div>
+</div>
+
+<!-- Listings Grid -->
+<% if (allListings.length === 0) { %>
+  <div class="wl-empty-state my-4">
+    <i class="fa-regular fa-compass fa-3x text-muted mb-3"></i>
+    <h4 class="fw-semibold mb-2">No stays match your filters</h4>
+    <p class="text-muted mb-4">Try clearing your search or exploring another category.</p>
+    <a href="/listings" class="btn wl-btn-primary">Explore all stays</a>
+  </div>
+<% } else { %>
+  <div id="listings-grid" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+    <% for (const listing of allListings) {
+      const idStr = listing._id.toString();
+      const stats = (listingStats && listingStats[idStr]) || { avgRating: null, reviewCount: 0 };
+      const isSaved = wishlistIds && wishlistIds.has(idStr);
+      const imageUrl = listing.image && listing.image.url
+        ? listing.image.url
+        : "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80";
+      const basePrice = typeof listing.price === "number" ? listing.price : 0;
+      const taxPrice = Math.round(basePrice * 1.18);
+    %>
+      <div class="col">
+        <div class="wl-card-wrapper wl-listing-card h-100">
+          <div class="wl-img-wrap mb-2">
+            <a href="/listings/<%= listing._id %>" class="d-block h-100">
+              <img src="<%= imageUrl %>" class="wl-card-img" alt="<%= listing.title %>" loading="lazy" />
+            </a>
+            <span class="wl-category-pill"><%= CATEGORY_LABEL_MAP[listing.category] || "Stay" %></span>
+            <form action="/listings/<%= listing._id %>/wishlist" method="POST" class="wl-wishlist-form">
+              <button
+                type="submit"
+                class="wl-wishlist-btn <%= isSaved ? 'saved' : '' %>"
+                data-listing-id="<%= listing._id %>"
+                aria-label="<%= isSaved ? 'Remove from wishlist' : 'Save to wishlist' %>"
+                title="<%= isSaved ? 'Saved' : 'Save stay' %>"
+              >
+                <i class="<%= isSaved ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
+              </button>
+            </form>
+          </div>
+
+          <a href="/listings/<%= listing._id %>" class="wl-card-link">
+            <div class="d-flex align-items-start justify-content-between gap-2">
+              <div class="wl-card-title text-truncate"><%= listing.title %></div>
+              <div class="small text-nowrap fw-medium">
+                <% if (stats.avgRating !== null) { %>
+                  <i class="fa-solid fa-star text-dark" style="font-size: 0.78rem;"></i>
+                  <%= stats.avgRating.toFixed(1) %>
+                <% } else { %>
+                  <span class="text-muted">New</span>
+                <% } %>
+              </div>
+            </div>
+            <div class="wl-card-location text-truncate">
+              <i class="fa-solid fa-location-dot me-1 small"></i><%= listing.location %>, <%= listing.country %>
+            </div>
+            <div class="wl-card-price">
+              <span class="base-price-label">
+                <strong>&#8377;<%= basePrice.toLocaleString("en-IN") %></strong>
+                <span class="text-muted">night</span>
+              </span>
+              <span class="tax-info">
+                <strong class="text-dark">&#8377;<%= taxPrice.toLocaleString("en-IN") %></strong>
+                <span>total incl. 18% GST</span>
+              </span>
+            </div>
+          </a>
+        </div>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Floating Show Map / Show List Toggle -->
+  <button type="button" id="toggleMapBtn" class="btn wl-map-toggle-btn shadow">
+    <i class="fa-solid fa-map me-2"></i><span>Show map</span>
+  </button>
+<% } %>
+
+<!-- Price & Guests Filter Modal -->
+<div class="modal fade" id="filtersModal" tabindex="-1" aria-labelledby="filtersModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-white rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold" id="filtersModalLabel">Filters</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/listings" method="GET">
+        <div class="modal-body p-4">
+          <% if (activeCategory && activeCategory !== "all") { %>
+            <input type="hidden" name="category" value="<%= activeCategory %>" />
+          <% } %>
+          <% if (searchQuery) { %>
+            <input type="hidden" name="q" value="<%= searchQuery %>" />
+          <% } %>
+          <% if (activeSort && activeSort !== "newest") { %>
+            <input type="hidden" name="sort" value="<%= activeSort %>" />
+          <% } %>
+
+          <h6 class="fw-semibold mb-3">Price range (per night)</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <label for="minPriceInput" class="form-label small text-muted">Minimum (&#8377;)</label>
+              <input id="minPriceInput" name="minPrice" type="number" min="0" step="100"
+                class="form-control rounded-3" placeholder="e.g. 1500" value="<%= minPrice %>" />
+            </div>
+            <div class="col-6">
+              <label for="maxPriceInput" class="form-label small text-muted">Maximum (&#8377;)</label>
+              <input id="maxPriceInput" name="maxPrice" type="number" min="0" step="100"
+                class="form-control rounded-3" placeholder="e.g. 10000" value="<%= maxPrice %>" />
+            </div>
+          </div>
+
+          <h6 class="fw-semibold mb-3">Minimum guests</h6>
+          <select name="minGuests" class="form-select rounded-3">
+            <option value="">Any number of guests</option>
+            <% for (const g of [1, 2, 4, 6, 8, 10]) { %>
+              <option value="<%= g %>" <%= Number(safeMinGuests) === g ? "selected" : "" %>><%= g %>+ guests</option>
+            <% } %>
+          </select>
+        </div>
+        <div class="modal-footer border-top d-flex justify-content-between">
+          <a href="<%= buildQuery({ minPrice: '', maxPrice: '', minGuests: '' }) %>" class="btn btn-link text-dark fw-semibold text-decoration-none">Clear filters</a>
+          <button type="submit" class="btn btn-dark rounded-pill px-4">Show stays</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const exploreListings = <%- safeJsonForScript(mapListingsData) %>;
+
+  (() => {
+    const taxSwitch = document.getElementById("taxSwitch");
+    const grid = document.getElementById("listings-grid");
+    if (taxSwitch && grid) {
+      taxSwitch.addEventListener("change", () => {
+        grid.classList.toggle("tax-active", taxSwitch.checked);
+      });
+    }
+
+    // Smooth async wishlist toggle
+    document.querySelectorAll(".wl-wishlist-form").forEach((form) => {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector("button");
+        const icon = btn.querySelector("i");
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+          });
+          if (res.redirected) {
+            window.location.href = res.url;
+            return;
+          }
+          if (!res.ok) {
+            form.submit();
+            return;
+          }
+          const data = await res.json();
+          btn.classList.toggle("saved", Boolean(data.saved));
+          icon.classList.toggle("fa-solid", Boolean(data.saved));
+          icon.classList.toggle("fa-regular", !data.saved);
+          btn.setAttribute("title", data.saved ? "Saved" : "Save stay");
+        } catch (err) {
+          form.submit();
+        }
+      });
+    });
+
+    // Explore Map toggle with Leaflet price markers
+    const toggleBtn = document.getElementById("toggleMapBtn");
+    const mapWrap = document.getElementById("explore-map-wrap");
+    let mapInstance = null;
+
+    if (toggleBtn && mapWrap && grid) {
+      toggleBtn.addEventListener("click", () => {
+        const showingMap = !mapWrap.classList.contains("d-none");
+        mapWrap.classList.toggle("d-none", showingMap);
+        grid.classList.toggle("d-none", !showingMap);
+
+        const icon = toggleBtn.querySelector("i");
+        const label = toggleBtn.querySelector("span");
+        if (showingMap) {
+          icon.className = "fa-solid fa-map me-2";
+          label.textContent = "Show map";
+        } else {
+          icon.className = "fa-solid fa-list me-2";
+          label.textContent = "Show list";
+
+          if (!mapInstance && typeof L !== "undefined") {
+            mapInstance = L.map("explore-map", { scrollWheelZoom: true }).setView([20.5937, 78.9629], 3);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              maxZoom: 18,
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+            }).addTo(mapInstance);
+
+            const bounds = [];
+            exploreListings.forEach((item) => {
+              const markerIcon = L.divIcon({
+                className: "wl-price-pin-wrapper",
+                html: `<div class="wl-price-pin">&#8377;${Number(item.price || 0).toLocaleString("en-IN")}</div>`,
+                iconSize: [74, 28],
+                iconAnchor: [37, 14],
+              });
+
+              const popupEl = document.createElement("a");
+              popupEl.href = `/listings/${item.id}`;
+              popupEl.className = "wl-map-popup text-decoration-none text-dark d-block";
+
+              const img = document.createElement("img");
+              img.src = item.image;
+              img.alt = item.title;
+              img.className = "wl-map-popup-img";
+              popupEl.appendChild(img);
+
+              const title = document.createElement("div");
+              title.className = "fw-semibold small mt-2 text-truncate";
+              title.textContent = item.title;
+              popupEl.appendChild(title);
+
+              const loc = document.createElement("div");
+              loc.className = "text-muted";
+              loc.style.fontSize = "0.75rem";
+              loc.textContent = item.location;
+              popupEl.appendChild(loc);
+
+              const price = document.createElement("div");
+              price.className = "fw-bold small mt-1";
+              price.textContent = `\u20B9${Number(item.price || 0).toLocaleString("en-IN")} / night`;
+              popupEl.appendChild(price);
+
+              L.marker([item.lat, item.lng], { icon: markerIcon })
+                .addTo(mapInstance)
+                .bindPopup(popupEl, { maxWidth: 220 });
+
+              bounds.push([item.lat, item.lng]);
+            });
+
+            if (bounds.length > 0) {
+              mapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 11 });
+            }
+          }
+
+          if (mapInstance) {
+            setTimeout(() => mapInstance.invalidateSize(), 120);
+          }
+        }
+      });
+    }
+
+    // Keep floating "Show map" button above footer when footer is visible
+    document.addEventListener("DOMContentLoaded", () => {
+      const footerEl = document.querySelector(".wl-footer");
+      if (toggleBtn && footerEl && "IntersectionObserver" in window) {
+        const footerObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              toggleBtn.classList.toggle("is-docked", entry.isIntersecting);
+            });
+          },
+          { threshold: 0.05 }
+        );
+        footerObserver.observe(footerEl);
+      }
+    });
+
+    // Category bar scroll buttons
+    const catList = document.getElementById("wlCategories");
+    const catLeft = document.getElementById("catScrollLeft");
+    const catRight = document.getElementById("catScrollRight");
+    function updateCatButtons() {
+      if (!catList || !catLeft || !catRight) return;
+      const canScroll = catList.scrollWidth > catList.clientWidth + 4;
+      catLeft.classList.toggle("d-none", !canScroll || catList.scrollLeft <= 4);
+      catRight.classList.toggle(
+        "d-none",
+        !canScroll || catList.scrollLeft + catList.clientWidth >= catList.scrollWidth - 4
+      );
+    }
+    if (catList && catLeft && catRight) {
+      catLeft.addEventListener("click", () => catList.scrollBy({ left: -240, behavior: "smooth" }));
+      catRight.addEventListener("click", () => catList.scrollBy({ left: 240, behavior: "smooth" }));
+      catList.addEventListener("scroll", updateCatButtons, { passive: true });
+      window.addEventListener("resize", updateCatButtons);
+      updateCatButtons();
+    }
+  })();
+</script>

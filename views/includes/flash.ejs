@@ -1,0 +1,15 @@
+<% if (success && success.length) { %>
+  <div class="alert alert-success alert-dismissible fade show wl-alert col-12 col-md-8 col-lg-6 mx-auto" role="alert">
+    <i class="fa-regular fa-circle-check me-2"></i>
+    <span><%= success %></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<% if (error && error.length) { %>
+  <div class="alert alert-danger alert-dismissible fade show wl-alert col-12 col-md-8 col-lg-6 mx-auto" role="alert">
+    <i class="fa-regular fa-circle-exclamation me-2"></i>
+    <span><%= error %></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>

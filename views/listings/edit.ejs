@@ -1,0 +1,109 @@
+<% layout("/layouts/boilerplate") %>
+
+<%
+  const selectedAmenities = Array.isArray(listing.amenities) ? listing.amenities : [];
+%>
+
+<div class="row justify-content-center my-3">
+  <div class="col-12 col-lg-9 col-xl-8">
+    <div class="wl-form-card">
+      <h3 class="fw-bold mb-1">Edit Listing</h3>
+      <p class="text-muted small mb-4">Update your stay details, photos, pricing, or amenities.</p>
+
+      <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label for="title" class="form-label fw-medium">Title</label>
+          <input id="title" name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required minlength="3" maxlength="120" />
+          <div class="invalid-feedback">Please enter a valid title.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="description" class="form-label fw-medium">Description</label>
+          <textarea id="description" name="listing[description]" rows="4" class="form-control" required minlength="10"><%= listing.description %></textarea>
+          <div class="invalid-feedback">Please enter a short description.</div>
+        </div>
+
+        <div class="mb-3">
+          <div class="form-label fw-medium">Current Listing Image</div>
+          <div id="image-preview-wrap">
+            <img id="image-preview" src="<%= originalImageUrl %>" alt="Current listing image"
+              class="rounded-3 border" style="max-height: 220px; width: 100%; object-fit: cover;" />
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="listing-image-file" class="form-label fw-medium">Upload New Image (optional)</label>
+            <input id="listing-image-file" name="listing[image]" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" />
+          </div>
+          <div class="col-md-6">
+            <label for="listing-image-url" class="form-label fw-medium">Or Replace with Image URL</label>
+            <input id="listing-image-url" name="listing[imageUrl]" type="url" placeholder="https://..." class="form-control" />
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label for="price" class="form-label fw-medium">Price per night (&#8377;)</label>
+            <input id="price" name="listing[price]" value="<%= listing.price %>" type="number" min="0" step="1" class="form-control" required />
+            <div class="invalid-feedback">Price should be valid.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="category" class="form-label fw-medium">Category</label>
+            <select id="category" name="listing[category]" class="form-select" required>
+              <% for (const cat of CATEGORIES) { %>
+                <option value="<%= cat.key %>" <%= listing.category === cat.key ? "selected" : "" %>><%= cat.label %></option>
+              <% } %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="country" class="form-label fw-medium">Country</label>
+            <input id="country" name="listing[country]" value="<%= listing.country %>" type="text" class="form-control" required />
+            <div class="invalid-feedback">Country name should be valid.</div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="location" class="form-label fw-medium">Location / City</label>
+            <input id="location" name="listing[location]" value="<%= listing.location %>" type="text" class="form-control" required />
+            <div class="invalid-feedback">Location should be valid.</div>
+          </div>
+          <div class="col-md-2 col-4">
+            <label for="maxGuests" class="form-label fw-medium">Guests</label>
+            <input id="maxGuests" name="listing[maxGuests]" type="number" min="1" max="24" value="<%= listing.maxGuests || 4 %>" class="form-control" />
+          </div>
+          <div class="col-md-2 col-4">
+            <label for="bedrooms" class="form-label fw-medium">Bedrooms</label>
+            <input id="bedrooms" name="listing[bedrooms]" type="number" min="0" max="30" value="<%= listing.bedrooms ?? 2 %>" class="form-control" />
+          </div>
+          <div class="col-md-2 col-4">
+            <label for="bathrooms" class="form-label fw-medium">Baths</label>
+            <input id="bathrooms" name="listing[bathrooms]" type="number" min="1" max="30" value="<%= listing.bathrooms || 1 %>" class="form-control" />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-medium">Amenities</label>
+          <div class="row row-cols-2 row-cols-sm-3 g-2">
+            <% for (const item of AMENITIES) { %>
+              <div class="col">
+                <label class="wl-amenity-check w-100">
+                  <input class="form-check-input m-0" type="checkbox" name="listing[amenities][]" value="<%= item.key %>"
+                    <%= selectedAmenities.includes(item.key) ? "checked" : "" %> />
+                  <i class="<%= item.icon %> small"></i>
+                  <span class="text-truncate"><%= item.label %></span>
+                </label>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn wl-btn-primary px-4">Save Changes</button>
+          <a href="/listings/<%= listing._id %>" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
