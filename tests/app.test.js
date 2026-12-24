@@ -129,7 +129,12 @@ test("HTTP routes respond with expected status codes and health payload", async 
           let body = "";
           res.on("data", (chunk) => (body += chunk));
           res.on("end", () =>
-            resolve({ status: res.statusCode, location: res.headers.location, body })
+            resolve({
+              status: res.statusCode,
+              location: res.headers.location,
+              headers: res.headers,
+              body,
+            })
           );
         })
         .on("error", reject);
@@ -139,6 +144,9 @@ test("HTTP routes respond with expected status codes and health payload", async 
   try {
     const health = await request("/health");
     assert.equal(health.status, 200);
+    assert.equal(health.headers["x-content-type-options"], "nosniff");
+    assert.equal(health.headers["x-frame-options"], "SAMEORIGIN");
+    assert.equal(health.headers["x-powered-by"], undefined);
     const healthJson = JSON.parse(health.body);
     assert.equal(healthJson.status, "ok");
     assert.equal(typeof healthJson.uptimeSeconds, "number");
