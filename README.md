@@ -2,6 +2,12 @@
 
 An Airbnb-inspired full-stack web application built with **Node.js, Express, MongoDB, Mongoose, EJS, Passport, Cloudinary, and Leaflet**.
 
+## Live Demo
+
+**Deployment URL:** [https://neeshoo-wanderlust.onrender.com](https://neeshoo-wanderlust.onrender.com)
+
+> The Render service is provisioned. The public demo requires its MongoDB connection and `SECRET` environment variables to be configured before it becomes operational.
+
 ## Screenshots
 
 ### Explore Stays
