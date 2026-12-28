@@ -6,7 +6,7 @@ An Airbnb-inspired full-stack web application built with **Node.js, Express, Mon
 
 **Deployment URL:** [https://neeshoo-wanderlust.onrender.com](https://neeshoo-wanderlust.onrender.com)
 
-> The Render service is provisioned. The public demo requires its MongoDB connection and `SECRET` environment variables to be configured before it becomes operational.
+The application is deployed on Render's free tier. The first request after inactivity may take longer while the service wakes up.
 
 ## Screenshots
 
