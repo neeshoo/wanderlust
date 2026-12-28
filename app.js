@@ -29,19 +29,20 @@ const bookingRouter = require("./routes/booking.js");
 const MONGO_URL =
   process.env.ATLASDB_URL ||
   process.env.MONGO_URL ||
-  "mongodb://127.0.0.1:27017/wanderlust";
+  (process.env.NODE_ENV === "production" ? null : "mongodb://127.0.0.1:27017/wanderlust");
+
+if (!MONGO_URL) {
+  throw new Error("ATLASDB_URL or MONGO_URL must be set in production");
+}
+if (process.env.NODE_ENV === "production" && !process.env.SECRET) {
+  throw new Error("SECRET must be set in production");
+}
 
 async function main() {
   await mongoose.connect(MONGO_URL);
 }
 
-main()
-  .then(() => {
-    console.log("Connected to DB");
-  })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err.message);
-  });
+
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -51,6 +52,10 @@ app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 const sessionOptions = {
   secret: process.env.SECRET || "wanderlust-dev-secret-change-in-production",
   resave: false,
@@ -59,6 +64,7 @@ const sessionOptions = {
     maxAge: 7 * 24 * 60 * 60 * 1000,
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
   },
 };
 
@@ -82,6 +88,11 @@ app.use((req, res, next) => {
   res.locals.AMENITIES = AMENITIES;
   res.locals.safeJsonForScript = safeJsonForScript;
   next();
+});
+
+app.get("/healthz", (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "unavailable" });
 });
 
 // Root route -> redirect cleanly to listings explore page
@@ -126,9 +137,17 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 8080;
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Server is listening on http://localhost:${PORT}`);
-  });
+  main()
+    .then(() => {
+      console.log("Connected to DB");
+      app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server listening on port ${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("MongoDB startup connection error:", err.message);
+      process.exit(1);
+    });
 }
 
 module.exports = app;
