@@ -40,6 +40,26 @@ if (process.env.NODE_ENV === "production" && !process.env.SECRET) {
 
 async function main() {
   await mongoose.connect(MONGO_URL);
+  if (process.env.NODE_ENV === "production" && process.env.SEED_DEMO_LISTINGS === "true") {
+    const Listing = require("./models/listing.js");
+    const { data } = require("./init/data.js");
+    const { randomBytes } = require("node:crypto");
+    let host = await User.findOne({ username: "wanderlust_demo_host" });
+    if (!host) {
+      host = await User.register(new User({
+        username: "wanderlust_demo_host",
+        email: "demo-host@wanderlust.invalid",
+      }), randomBytes(32).toString("hex"));
+    }
+    for (const item of data) {
+      await Listing.updateOne(
+        { title: item.title, owner: host._id },
+        { $setOnInsert: { ...item, description: "Demo property for portfolio testing. " + item.description, owner: host._id } },
+        { upsert: true, runValidators: true, setDefaultsOnInsert: true }
+      );
+    }
+    console.log("Demo listings initialized without deleting existing data");
+  }
 }
 
 
