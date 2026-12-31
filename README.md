@@ -89,3 +89,7 @@ majorproject/
 | GET/DELETE | `/bookings` | Guest trips & hosting reservations |
 | GET | `/wishlist`, `/my-listings` | Saved stays & hosted properties |
 | GET/POST | `/signup`, `/login`, `/logout` | User authentication |
+
+## Automated unit tests
+
+Run `npm test` using Node.js 18+ to execute the five tests in `tests/pricing.test.js`. These cover pricing, same-day fees, category normalization, rating aggregation and regex escaping. This is unit coverage, not browser or end-to-end coverage.
