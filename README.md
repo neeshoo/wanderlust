@@ -2,6 +2,10 @@
 
 An Airbnb-inspired full-stack web application built with **Node.js, Express, MongoDB, Mongoose, EJS, Passport, Cloudinary, and Leaflet**.
 
+## Project context
+
+This is a learning project inspired by vacation rental platforms. It demonstrates full-stack practice; it is not a commercial marketplace. The repository does not currently establish automated functional test coverage.
+
 ## Live Demo
 
 **Deployment URL:** [https://neeshoo-wanderlust.onrender.com](https://neeshoo-wanderlust.onrender.com)
